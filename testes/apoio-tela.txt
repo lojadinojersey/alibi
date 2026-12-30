@@ -1,0 +1,13 @@
+// Apoio para testar as telas: colar no console do navegador. Joga clicando nos botões de verdade.
+performance.now = (t => () => t += 1000)(0); // desliga a espera contra toque duplo
+window.$ = s => document.querySelector(s);
+window.txt = [];
+window.G = () => JSON.parse(localStorage['semalibi.partida'] || 'null');
+window.w = ms => new Promise(r => setTimeout(r, ms));
+window.k = a => { const b = $(`[data-act="${a}"]`); if (!b || b.disabled) throw Error('sem ' + a + ' em ' + $('#app').innerText.slice(0, 90)); b.click(); };
+window.deal = () => { k('deal'); while (G().phase !== 'ready') { k('ready'); const g = G(), id = g.queue[g.turn]; if (document.body.innerHTML.includes('>' + g.word + '<')) txt.push('VAZOU');
+  k('reveal'); if (g.impostors.includes(id) || id === g.accomplice) txt.push(id + ': ' + $('#sheet').innerText.replace(/\n+/g, ' / ')); k('hide'); } };
+window.kill = t => { deal(); k('talk'); k('vote'); while (G().phase !== 'sealed') { k('booth'); const o = [...document.querySelectorAll('[role=radio]')]; (o.find(b => +b.dataset.id === t) || o[0]).click(); k('cast'); } k('tally'); k('judge'); };
+window.inn = () => G().players.find(p => p.alive && !G().impostors.includes(p.id) && p.id !== G().accomplice).id;
+window.see = () => $('#app').innerText.replace(/\n+/g, ' | ');
+window.begin = cfg => { while (!$('[data-act=setup]')) { if ($('#modal:not([hidden])')) k('abort'); else k($('[data-act=quit]') ? 'quit' : 'home'); } k('setup'); };
